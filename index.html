@@ -1210,11 +1210,16 @@
   });
 
   // Lazy Firebase Party Multiplayer
-  async function initMultiplayerLazy() {
-    try {
-      const cfgRaw = typeof __firebase_config !== "undefined" ? __firebase_config : null;
-      if (!cfgRaw) return;
-      const cfg = typeof cfgRaw === "string" ? JSON.parse(cfgRaw) : cfgRaw;
+async function initMultiplayerLazy() {
+  try {
+    const cfg = {
+      apiKey: "AIzaSyCsLp6aiWqpZPRFTQxonfLkbgO_rsw6-Bc",
+      authDomain: "formula-mania.firebaseapp.com",
+      projectId: "formula-mania",
+      storageBucket: "formula-mania.firebasestorage.app",
+      messagingSenderId: "462013778896",
+      appId: "1:462013778896:web:583fd080dc77585cdb87d5"
+    };
       const appMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
       const authMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
       const fsMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
