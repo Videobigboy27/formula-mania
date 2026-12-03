@@ -918,7 +918,7 @@ function stepPhysics(dt) {
     syncCarVisual();
   }
 
-  function updateGhosts(now) {
+function updateGhosts(now, dt) {
     if (pbGhostGroup && car.pbFrames.length > 1 && gameState === "racing") {
       pbGhostGroup.visible = true;
       const t = car.currentLapMs;
@@ -932,6 +932,22 @@ function stepPhysics(dt) {
     } else if (pbGhostGroup) {
       pbGhostGroup.visible = false;
     }
+
+    Object.keys(remoteGhosts).forEach(uid => {
+      const rg = remoteGhosts[uid];
+      if (!rg.mesh) return;
+      const visible = (rg.track === selectedTrackKey && (now - rg.updatedAt) < 15000);
+      rg.mesh.visible = visible;
+      if (visible) {
+        rg.tx += (rg.vx || 0) * dt;
+        rg.tz += (rg.vz || 0) * dt;
+        rg.mesh.position.x += (rg.tx - rg.mesh.position.x) * 0.45;
+        rg.mesh.position.z += (rg.tz - rg.mesh.position.z) * 0.45;
+        rg.mesh.rotation.y += (rg.tyaw - rg.mesh.rotation.y) * 0.45;
+        if (rg.drsPivot) rg.drsPivot.rotation.x = rg.drsOpen ? -0.52 : 0;
+      }
+    });
+  }
 
     Object.keys(remoteGhosts).forEach(uid => {
       const rg = remoteGhosts[uid];
@@ -1033,7 +1049,7 @@ function stepPhysics(dt) {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    updateGhosts(now);
+    updateGhosts(now, dt);
 
     if (gameState === "racing") {
       stepPhysics(dt);
@@ -1050,7 +1066,7 @@ function stepPhysics(dt) {
         camera.lookAt(car.x + Math.sin(car.yaw) * 18, 1.0, car.z + Math.cos(car.yaw) * 18);
       }
 
-      if (db && roomCode && userId && (now - lastSyncTime) > 90) {
+      if (db && roomCode && userId && (now - lastSyncTime) > 45) {
         lastSyncTime = now;
         pushPartyState();
       }
@@ -1188,11 +1204,12 @@ function stepPhysics(dt) {
     this.classList.toggle("active", touchEnabled);
   });
 
-  async function initMultiplayerLazy() {
+async function initMultiplayerLazy() {
     try {
       const cfg = {
         apiKey: "AIzaSyCsLp6aiWqpZPRFTQxonfLkbgO_rsw6-Bc",
         authDomain: "formula-mania.firebaseapp.com",
+        databaseURL: "YOUR_REALTIME_DATABASE_URL_HERE",
         projectId: "formula-mania",
         storageBucket: "formula-mania.firebasestorage.app",
         messagingSenderId: "462013778896",
@@ -1200,26 +1217,29 @@ function stepPhysics(dt) {
       };
       const appMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
       const authMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
-      const fsMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+      const dbMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js");
 
       const app = appMod.initializeApp(cfg);
       auth = authMod.getAuth(app);
-      db = fsMod.getFirestore(app);
-      window._fs = fsMod;
+      db = dbMod.getDatabase(app);
+      window._rtdb = dbMod;
 
       const cred = await authMod.signInAnonymously(auth);
       userId = cred.user.uid;
-      document.getElementById("party-status").textContent = "Multiplayer Ready • Create or Join a Room";
+      document.getElementById("party-status").textContent = "Multiplayer Ready (RTDB) • Create or Join a Room";
     } catch (e) {
       document.getElementById("party-status").textContent = "Solo Time Trial • PB Ghost Active";
     }
   }
+
+  let roomUnsub = null;
 
   function joinRoom(code, hostFlag) {
     if (!db || !userId) {
       document.getElementById("party-status").textContent = "Connecting multiplayer... try again in 1s";
       return false;
     }
+    if (roomUnsub) { roomUnsub(); roomUnsub = null; }
     roomCode = code.toUpperCase();
     isHost = hostFlag;
     document.getElementById("room-code-input").value = roomCode;
@@ -1227,15 +1247,25 @@ function stepPhysics(dt) {
     document.getElementById("roster-room-label").textContent = `ROOM: ${roomCode}`;
     document.getElementById("party-roster").classList.add("visible");
 
-    const appId = "formula-mania";
-    const colRef = window._fs.collection(db, "artifacts", appId, "public", "data", `fm_room_${roomCode}`);
+    const roomRef = window._rtdb.ref(db, `rooms/${roomCode}`);
+    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/${userId}`);
+    window._rtdb.onDisconnect(myRef).remove();
 
-    window._fs.onSnapshot(colRef, snap => {
+    roomUnsub = window._rtdb.onValue(roomRef, snap => {
       const rosterEl = document.getElementById("roster-list");
       rosterEl.innerHTML = "";
-      snap.forEach(docSnap => {
-        const d = docSnap.data();
-        const id = docSnap.id;
+      const val = snap.val() || {};
+      const activeIds = new Set(Object.keys(val));
+
+      Object.keys(remoteGhosts).forEach(id => {
+        if (!activeIds.has(id) && remoteGhosts[id].mesh) {
+          remoteGhosts[id].mesh.visible = false;
+        }
+      });
+
+      activeIds.forEach(id => {
+        const d = val[id];
+        if (!d) return;
         const row = document.createElement("div");
         row.className = "roster-row";
         row.innerHTML = `<span style="color:${d.color || '#fff'}">${d.name || 'Driver'}</span><span>${fmtTime(d.pbMs)}</span>`;
@@ -1250,6 +1280,8 @@ function stepPhysics(dt) {
           const rg = remoteGhosts[id];
           rg.tx = d.x || 0;
           rg.tz = d.z || 0;
+          rg.vx = d.vx || 0;
+          rg.vz = d.vz || 0;
           rg.tyaw = d.yaw || 0;
           rg.drsOpen = !!d.drsOpen;
           rg.track = d.track || "monza";
@@ -1270,19 +1302,20 @@ function stepPhysics(dt) {
 
   function pushPartyState() {
     if (!db || !roomCode || !userId) return;
-    const appId = "formula-mania";
-    const docRef = window._fs.doc(db, "artifacts", appId, "public", "data", `fm_room_${roomCode}`, userId);
-    window._fs.setDoc(docRef, {
+    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/${userId}`);
+    window._rtdb.set(myRef, {
       name: (document.getElementById("driver-name").value || "Driver").slice(0, 12),
       color: driverColor,
       track: selectedTrackKey,
       isHost,
       x: +car.x.toFixed(2),
       z: +car.z.toFixed(2),
+      vx: +car.vx.toFixed(2),
+      vz: +car.vz.toFixed(2),
       yaw: +car.yaw.toFixed(3),
       drsOpen: car.drsOpen,
-      pbMs: car.pbMs
-    }, { merge: true }).catch(() => {});
+      pbMs: car.pbMs || null
+    }).catch(() => {});
   }
 
   document.getElementById("btn-create-room").addEventListener("click", () => {
