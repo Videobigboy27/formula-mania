@@ -480,7 +480,7 @@
     } catch (e) {}
   }
 
-  // Load Three.js asynchronously with instant fallback
+  // Load Three.js asynchronously with 3-second timeout fallback
   function loadThreeAndBoot() {
     const urls = [
       "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
@@ -496,8 +496,10 @@
       const s = document.createElement("script");
       s.src = urls[idx++];
       s.async = true;
-      s.onload = () => initThree();
-      s.onerror = () => tryLoad();
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; s.remove(); tryLoad(); } }, 3000);
+      s.onload = () => { if (!done) { done = true; clearTimeout(timer); initThree(); } };
+      s.onerror = () => { if (!done) { done = true; clearTimeout(timer); tryLoad(); } };
       document.head.appendChild(s);
     }
     tryLoad();
@@ -800,7 +802,7 @@
     setTimeout(initMultiplayerLazy, 350);
   }
 
-function stepPhysics(dt) {
+  function stepPhysics(dt) {
     const throttle = (keys.w || touchInput.gas) ? 1 : 0;
     const brake = (keys.s || touchInput.brk) ? 1 : 0;
     const steerIn = (keys.a ? 1 : 0) - (keys.d ? 1 : 0) + touchInput.steer;
@@ -814,17 +816,20 @@ function stepPhysics(dt) {
     let forwardSpeed = car.vx * fwdX + car.vz * fwdZ;
     let lateralSpeed = car.vx * rightX + car.vz * rightZ;
 
+    // Automatic DRS on straights above 145 km/h
     const speedKmh = Math.abs(forwardSpeed) * 3.6;
     const onStraight = Math.abs(steerIn) < 0.15 && !drifting;
     car.drsOpen = (speedKmh > 145 && onStraight && throttle > 0);
     car.drsAmount += ((car.drsOpen ? 1 : 0) - car.drsAmount) * Math.min(1, dt * 10);
 
+    // Boost pads
     for (let i = 0; i < boostPads.length; i++) {
       const dx = car.x - boostPads[i].x, dz = car.z - boostPads[i].z;
       if (dx * dx + dz * dz < 22) car.boostTimer = 1.1;
     }
     if (car.boostTimer > 0) car.boostTimer = Math.max(0, car.boostTimer - dt);
 
+    // Acceleration & Top Speed
     const drsBonus = car.drsOpen ? 1.16 : 1.0;
     const boostBonus = car.boostTimer > 0 ? 1.32 : 1.0;
     const maxSpeed = 74 * drsBonus * boostBonus;
@@ -838,6 +843,7 @@ function stepPhysics(dt) {
     }
     forwardSpeed = Math.max(-24, Math.min(maxSpeed, forwardSpeed));
 
+    // Steering & Grip
     const steerFactor = Math.min(1, Math.abs(forwardSpeed) / 14);
     const turnRate = (drifting ? 2.75 : 2.15) * steerIn * steerFactor * (forwardSpeed >= -0.5 ? 1 : -1);
     car.yaw += turnRate * dt;
@@ -854,6 +860,7 @@ function stepPhysics(dt) {
     car.z += car.vz * dt;
     car.speed = Math.hypot(car.vx, car.vz);
 
+    // Soft Guardrail Wall Containment
     let bestD2 = Infinity, bestS = null;
     for (let i = 0; i < trackSamples.length; i += 2) {
       const s = trackSamples[i];
@@ -874,6 +881,7 @@ function stepPhysics(dt) {
       }
     }
 
+    // Lap & Checkpoints
     const now = performance.now();
     car.currentLapMs = now - car.lapStart;
 
@@ -901,6 +909,7 @@ function stepPhysics(dt) {
       }
     }
 
+    // Record PB Ghost Frame (~20Hz)
     frameAccumulator += dt;
     if (frameAccumulator >= 0.05) {
       frameAccumulator = 0;
@@ -918,7 +927,8 @@ function stepPhysics(dt) {
     syncCarVisual();
   }
 
-function updateGhosts(now, dt) {
+  function updateGhosts(now, dt) {
+    // Personal Best Ghost
     if (pbGhostGroup && car.pbFrames.length > 1 && gameState === "racing") {
       pbGhostGroup.visible = true;
       const t = car.currentLapMs;
@@ -933,6 +943,7 @@ function updateGhosts(now, dt) {
       pbGhostGroup.visible = false;
     }
 
+    // Party Multiplayer Ghosts with Velocity Prediction (Dead Reckoning)
     Object.keys(remoteGhosts).forEach(uid => {
       const rg = remoteGhosts[uid];
       if (!rg.mesh) return;
@@ -944,20 +955,6 @@ function updateGhosts(now, dt) {
         rg.mesh.position.x += (rg.tx - rg.mesh.position.x) * 0.45;
         rg.mesh.position.z += (rg.tz - rg.mesh.position.z) * 0.45;
         rg.mesh.rotation.y += (rg.tyaw - rg.mesh.rotation.y) * 0.45;
-        if (rg.drsPivot) rg.drsPivot.rotation.x = rg.drsOpen ? -0.52 : 0;
-      }
-    });
-  }
-
-    Object.keys(remoteGhosts).forEach(uid => {
-      const rg = remoteGhosts[uid];
-      if (!rg.mesh) return;
-      const visible = (rg.track === selectedTrackKey && (now - rg.updatedAt) < 15000);
-      rg.mesh.visible = visible;
-      if (visible) {
-        rg.mesh.position.x += (rg.tx - rg.mesh.position.x) * 0.25;
-        rg.mesh.position.z += (rg.tz - rg.mesh.position.z) * 0.25;
-        rg.mesh.rotation.y += (rg.tyaw - rg.mesh.rotation.y) * 0.25;
         if (rg.drsPivot) rg.drsPivot.rotation.x = rg.drsOpen ? -0.52 : 0;
       }
     });
@@ -1080,6 +1077,7 @@ function updateGhosts(now, dt) {
     requestAnimationFrame(loop);
   }
 
+  // Controls & UI Wiring
   window.addEventListener("keydown", e => {
     const k = e.key.toLowerCase();
     if (k === "w" || e.key === "ArrowUp") keys.w = true;
@@ -1102,6 +1100,7 @@ function updateGhosts(now, dt) {
     if (e.code === "Space") keys.space = false;
   });
 
+  // Multi-Touch Steering & Pedals
   const steerZone = document.getElementById("steer-zone");
   const padLeft = document.getElementById("pad-left");
   const padRight = document.getElementById("pad-right");
@@ -1156,6 +1155,7 @@ function updateGhosts(now, dt) {
   bindPedal("btn-brk", "brk");
   bindPedal("btn-drift", "drift");
 
+  // Menu Interactions
   document.querySelectorAll(".color-dot").forEach(dot => {
     dot.addEventListener("click", () => {
       document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
@@ -1204,7 +1204,8 @@ function updateGhosts(now, dt) {
     this.classList.toggle("active", touchEnabled);
   });
 
-async function initMultiplayerLazy() {
+  // Lazy Firebase Realtime Database Party Multiplayer
+  async function initMultiplayerLazy() {
     try {
       const cfg = {
         apiKey: "AIzaSyCsLp6aiWqpZPRFTQxonfLkbgO_rsw6-Bc",
