@@ -1379,14 +1379,20 @@
     }
     forwardSpeed = Math.max(-24, Math.min(maxSpeed, forwardSpeed));
 
-    // Steering & Grip
-    const steerFactor = Math.min(1, Math.abs(forwardSpeed) / 14);
-    const turnRate = (drifting ? 2.75 : 2.15) * steerIn * steerFactor * (forwardSpeed >= -0.5 ? 1 : -1);
+      // Progressive, Speed-Sensitive Steering & Grip
+    const targetSteer = Math.max(-1, Math.min(1, steerIn));
+    const steerBlend = Math.min(1, dt * (targetSteer !== 0 ? 11.5 : 14.0));
+    car.steerSmooth = (car.steerSmooth || 0) + (targetSteer - (car.steerSmooth || 0)) * steerBlend;
+
+    const speedRatio = Math.min(1, Math.abs(forwardSpeed) / 74);
+    const highSpeedDamp = 1.0 - speedRatio * 0.36; // Keeps high-speed sweeping turns smooth
+    const steerFactor = Math.min(1, Math.abs(forwardSpeed) / 10);
+    const turnRate = (drifting ? 2.55 : 2.25) * car.steerSmooth * steerFactor * highSpeedDamp * (forwardSpeed >= -0.5 ? 1 : -1);
     car.yaw += turnRate * dt;
 
-    const grip = drifting ? 3.2 : 9.5;
+    const grip = drifting ? 4.6 : 12.5;
     lateralSpeed *= Math.exp(-grip * dt);
-    car.isSliding = (drifting && Math.abs(steerIn) > 0.1) || Math.abs(lateralSpeed) > 6.5;
+    car.isSliding = (drifting && Math.abs(car.steerSmooth) > 0.12) || Math.abs(lateralSpeed) > 7.2;
 
     const nFwdX = Math.sin(car.yaw), nFwdZ = Math.cos(car.yaw);
     const nRightX = Math.cos(car.yaw), nRightZ = -Math.sin(car.yaw);
@@ -1397,7 +1403,7 @@
     car.z += car.vz * dt;
     car.speed = Math.hypot(car.vx, car.vz);
 
-    // Soft Guardrail Wall Containment
+    // Forgiving Elastic Guardrail Bounce (Preserves Forward Momentum)
     car.wallScraping = false;
     let bestD2 = Infinity, bestS = null;
     for (let i = 0; i < trackSamples.length; i += 2) {
@@ -1412,10 +1418,28 @@
       const maxLat = bestS.halfW + 0.55;
       if (Math.abs(lat) > maxLat) {
         const sign = Math.sign(lat);
-        car.x = bestS.x + bestS.rx * sign * maxLat;
-        car.z = bestS.z + bestS.rz * sign * maxLat;
-        car.vx *= 0.82;
-        car.vz *= 0.82;
+        // Push slightly inside the barrier so it bounces cleanly instead of sticking
+        car.x = bestS.x + bestS.rx * sign * (maxLat - 0.12);
+        car.z = bestS.z + bestS.rz * sign * (maxLat - 0.12);
+
+        const tanSpeed = car.vx * bestS.tx + car.vz * bestS.tz;
+        const wallLatSpeed = car.vx * bestS.rx + car.vz * bestS.rz;
+        // Reflect outward impact inward with a cushion while keeping 96% of forward speed
+        const bouncedLat = (wallLatSpeed * sign > 0) ? -wallLatSpeed * 0.38 : wallLatSpeed;
+        const keptTan = tanSpeed * 0.96;
+
+        car.vx = bestS.tx * keptTan + bestS.rx * bouncedLat;
+        car.vz = bestS.tz * keptTan + bestS.rz * bouncedLat;
+        car.speed = Math.hypot(car.vx, car.vz);
+
+        // Gently nudge car nose back toward track direction on shallow scrapes
+        const trackYaw = Math.atan2(bestS.tx, bestS.tz);
+        let yawDiff = trackYaw - car.yaw;
+        while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+        while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+        if (Math.abs(yawDiff) < 0.85) {
+          car.yaw += yawDiff * 0.14;
+        }
         car.wallScraping = true;
       }
     }
