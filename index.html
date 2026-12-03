@@ -65,7 +65,7 @@
   #menu-overlay.hidden { display: none; }
   .menu-card {
     width: 100%; max-width: 440px;
-    background: rgba(14, 18, 28, 0.88);
+    background: rgba(14, 18, 28, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
     padding: 20px;
@@ -143,8 +143,97 @@
     color: #fff; border-radius: 9px; padding: 8px 6px;
     font-size: 12px; font-weight: 800; letter-spacing: 0.1em; outline: none;
   }
+
+  /* Host Race Setup Panel */
+  #race-setup {
+    display: none;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    gap: 6px; align-items: center;
+  }
+  #race-setup.visible { display: flex; }
+  .lap-select {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; border-radius: 9px; padding: 8px 10px;
+    font-size: 12px; font-weight: 800; outline: none; cursor: pointer;
+  }
+  .lap-select option { background: #121722; color: #fff; }
+  .start-race-btn {
+    flex: 1; padding: 9px 12px; border: none; border-radius: 9px;
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: #061b0e; font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 230, 118, 0.3);
+  }
+  .start-race-btn:active { transform: scale(0.99); }
+
   #party-status {
     margin-top: 8px; font-size: 11px; color: #9fb3c8; text-align: center; min-height: 15px;
+  }
+
+  /* 3-2-1-GO F1 Start Light Overlay */
+  #countdown-overlay {
+    position: fixed; inset: 0; z-index: 28;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  #countdown-overlay.visible { display: flex; }
+  .f1-gantry {
+    display: flex; gap: 12px;
+    background: rgba(12, 16, 24, 0.88);
+    border: 2px solid rgba(255,255,255,0.2);
+    padding: 12px 18px; border-radius: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .f1-light {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #232834; border: 2px solid #3a4254;
+    transition: background 0.08s, box-shadow 0.08s;
+  }
+  .f1-light.red {
+    background: #ff1e42; border-color: #ff8fa3;
+    box-shadow: 0 0 18px #ff1e42;
+  }
+  .f1-light.green {
+    background: #00e676; border-color: #b9f6ca;
+    box-shadow: 0 0 20px #00e676;
+  }
+  #countdown-text {
+    font-size: 46px; font-weight: 900; font-style: italic;
+    letter-spacing: 0.06em;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.65);
+  }
+
+  /* Race Podium / Results Modal */
+  #results-overlay {
+    position: fixed; inset: 0; z-index: 35;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(10, 15, 25, 0.55);
+    backdrop-filter: blur(5px);
+    padding: 16px;
+  }
+  #results-overlay.visible { display: flex; }
+  .results-card {
+    width: 100%; max-width: 380px;
+    background: rgba(14, 18, 28, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .results-title {
+    font-size: 20px; font-weight: 900; font-style: italic;
+    color: #ffd166; margin-bottom: 12px; text-align: center;
+  }
+  .result-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    margin-bottom: 6px; font-size: 13px; font-weight: 800;
+  }
+  .results-actions {
+    display: flex; gap: 8px; margin-top: 14px;
   }
 
   /* Racing HUD */
@@ -166,7 +255,6 @@
   .split-good { color: #38ef7d; font-weight: 900; }
   .split-bad { color: #ff5c77; font-weight: 900; }
 
-  /* Center Checkpoint Split Banner */
   #split-banner {
     position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
     background: rgba(12, 16, 24, 0.84);
@@ -198,7 +286,7 @@
     background: rgba(12, 16, 24, 0.72);
     border: 1px solid rgba(255,255,255,0.14);
     border-radius: 12px; padding: 8px 12px;
-    font-size: 11px; min-width: 145px;
+    font-size: 11px; min-width: 155px;
     display: none;
   }
   #party-roster.visible { display: block; }
@@ -302,6 +390,27 @@
   <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;">LOADING</span>
 </div>
 
+<!-- 3-2-1-GO Start Lights Overlay -->
+<div id="countdown-overlay">
+  <div class="f1-gantry">
+    <div class="f1-light" id="light-1"></div>
+    <div class="f1-light" id="light-2"></div>
+    <div class="f1-light" id="light-3"></div>
+  </div>
+  <div id="countdown-text">3</div>
+</div>
+
+<!-- Race Results Podium Overlay -->
+<div id="results-overlay">
+  <div class="results-card">
+    <div class="results-title">RACE RESULTS</div>
+    <div id="results-list"></div>
+    <div class="results-actions">
+      <button class="drive-btn" style="margin:0;padding:10px;font-size:13px;" id="btn-results-menu">Back to Lobby</button>
+    </div>
+  </div>
+</div>
+
 <!-- Minimalist Main Menu -->
 <div id="menu-overlay">
   <div class="menu-card">
@@ -332,13 +441,25 @@
       <button class="track-btn" data-track="baku">Baku</button>
     </div>
 
-    <button class="drive-btn" id="btn-drive">DRIVE</button>
+    <button class="drive-btn" id="btn-drive">SOLO TIME TRIAL</button>
 
     <div class="party-bar">
       <button class="party-btn" id="btn-create-room">Create Room</button>
       <input id="room-code-input" class="room-input" maxlength="5" placeholder="CODE" />
       <button class="party-btn" id="btn-join-room">Join</button>
     </div>
+
+    <!-- Host Race Config & Launch -->
+    <div id="race-setup">
+      <select id="lap-count-select" class="lap-select">
+        <option value="1">1 Lap</option>
+        <option value="3" selected>3 Laps</option>
+        <option value="5">5 Laps</option>
+        <option value="10">10 Laps</option>
+      </select>
+      <button class="start-race-btn" id="btn-start-race">START PARTY RACE</button>
+    </div>
+
     <div id="party-status">Solo Time Trial • PB Ghost Active</div>
   </div>
 </div>
@@ -350,6 +471,7 @@
       <div class="timer-main" id="lap-timer">00:00.000</div>
       <div class="timer-sub">
         <span id="hud-track-name">MONZA</span>
+        <span id="hud-lap-counter">TIME TRIAL</span>
         <span id="hud-pb">PB --:--.---</span>
         <span id="hud-split"></span>
       </div>
@@ -447,10 +569,21 @@
 
   let selectedTrackKey = "monza";
   let driverColor = "#ff2a4b";
-  let gameState = "menu";
+  let gameState = "menu"; // menu | racing
   let camMode = 0;
   let touchEnabled = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   let audioMuted = false;
+
+  // Race Mode State
+  let raceMode = false;
+  let totalLaps = 3;
+  let currentLapNum = 1;
+  let raceStartAt = 0; // timestamp (Date.now()) when 3s countdown finishes
+  let lastCountdownStep = -1;
+  let raceFinished = false;
+  let myFinishTimeMs = null;
+  let activeRaceId = null;
+  let latestRoomMembers = {};
 
   const keys = { w: false, s: false, a: false, d: false, space: false };
   const touchInput = { steer: 0, gas: false, brk: false, drift: false };
@@ -492,11 +625,14 @@
   const touchEl = document.getElementById("touch-controls");
   const speedLinesEl = document.getElementById("speed-lines");
   const splitBannerEl = document.getElementById("split-banner");
+  const countdownEl = document.getElementById("countdown-overlay");
+  const countdownTextEl = document.getElementById("countdown-text");
+  const resultsEl = document.getElementById("results-overlay");
   const minimapCanvas = document.getElementById("minimap");
   const minimapCtx = minimapCanvas.getContext("2d");
   let bannerTimeout = null;
 
-  // Synthesized Web Audio Engine (Engine RPM, Tire Screech, High-Speed Wind Whoosh)
+  // Synthesized Web Audio Engine
   let audioCtx = null, engineOsc = null, engineSubOsc = null, engineGain = null, engineFilter = null;
   let tireGain = null, tireFilter = null;
   let windGain = null, windFilter = null;
@@ -510,7 +646,6 @@
     if (!AC) return;
     audioCtx = new AC();
 
-    // 1. F1 Engine Synth (Sawtooth + Sub Triangle through Lowpass Filter)
     engineOsc = audioCtx.createOscillator();
     engineSubOsc = audioCtx.createOscillator();
     engineFilter = audioCtx.createBiquadFilter();
@@ -524,7 +659,6 @@
     engineFilter.type = "lowpass";
     engineFilter.frequency.value = 260;
     engineFilter.Q.value = 3.5;
-
     engineGain.gain.value = 0.0;
 
     engineOsc.connect(engineFilter);
@@ -535,13 +669,11 @@
     engineOsc.start();
     engineSubOsc.start();
 
-    // Shared 2-second White Noise Buffer for Tires & Aerodynamic Wind
     const bufSize = audioCtx.sampleRate * 2;
     const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = noiseBuf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
 
-    // 2. Tire Screech Bandpass Noise
     const tireSrc = audioCtx.createBufferSource();
     tireSrc.buffer = noiseBuf;
     tireSrc.loop = true;
@@ -551,13 +683,11 @@
     tireFilter.Q.value = 6.0;
     tireGain = audioCtx.createGain();
     tireGain.gain.value = 0.0;
-
     tireSrc.connect(tireFilter);
     tireFilter.connect(tireGain);
     tireGain.connect(audioCtx.destination);
     tireSrc.start();
 
-    // 3. High-Speed Air Whoosh Bandpass/Lowpass Noise
     const windSrc = audioCtx.createBufferSource();
     windSrc.buffer = noiseBuf;
     windSrc.loop = true;
@@ -567,11 +697,27 @@
     windFilter.Q.value = 1.4;
     windGain = audioCtx.createGain();
     windGain.gain.value = 0.0;
-
     windSrc.connect(windFilter);
     windFilter.connect(windGain);
     windGain.connect(audioCtx.destination);
     windSrc.start();
+  }
+
+  function playBeep(freq, durationSec) {
+    if (audioMuted) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + durationSec);
   }
 
   function updateAudio(kmh, throttle) {
@@ -584,22 +730,20 @@
       return;
     }
 
-    // RPM curve tied to Forza gear steps
     const gearBand = (kmh % 44) / 44;
     const rpmNorm = Math.min(1, gearBand * 0.72 + (kmh / 340) * 0.38);
-    const baseFreq = 58 + rpmNorm * 195 + (car.boostTimer > 0 ? 28 : 0);
+    const revBoost = (Date.now() < raceStartAt && throttle) ? 45 : 0;
+    const baseFreq = 58 + rpmNorm * 195 + (car.boostTimer > 0 ? 28 : 0) + revBoost;
 
     engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.04);
     engineSubOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.04);
     engineFilter.frequency.setTargetAtTime(220 + rpmNorm * 950 + (throttle ? 180 : 0), now, 0.05);
     engineGain.gain.setTargetAtTime(0.055 + rpmNorm * 0.045, now, 0.05);
 
-    // Tire screech when drifting/sliding above 45 km/h
     const tireVol = (car.isSliding && kmh > 45) ? Math.min(0.075, (kmh / 240) * 0.075) : 0;
     tireFilter.frequency.setTargetAtTime(1250 + (kmh * 1.8), now, 0.05);
     tireGain.gain.setTargetAtTime(tireVol, now, 0.04);
 
-    // High-speed wind whoosh above 130 km/h (boosted when DRS opens)
     const windFrac = Math.max(0, Math.min(1, (kmh - 130) / 190));
     const drsWindMult = car.drsOpen ? 1.45 : 1.0;
     windFilter.frequency.setTargetAtTime(260 + windFrac * 780 + (car.drsOpen ? 220 : 0), now, 0.08);
@@ -718,13 +862,13 @@
   function buildF1CarMesh(hexColor, isGhost) {
     const g = new THREE.Group();
     const matBody = new THREE.MeshLambertMaterial({
-      color: hexColor, transparent: isGhost, opacity: isGhost ? 0.46 : 1
+      color: hexColor, transparent: isGhost, opacity: isGhost ? 0.58 : 1
     });
     const matDark = new THREE.MeshLambertMaterial({
-      color: 0x181c24, transparent: isGhost, opacity: isGhost ? 0.46 : 1
+      color: 0x181c24, transparent: isGhost, opacity: isGhost ? 0.58 : 1
     });
     const matWhite = new THREE.MeshLambertMaterial({
-      color: 0xf4f6f9, transparent: isGhost, opacity: isGhost ? 0.5 : 1
+      color: 0xf4f6f9, transparent: isGhost, opacity: isGhost ? 0.62 : 1
     });
 
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.42, 3.6), matBody);
@@ -765,7 +909,6 @@
     return { group: g, drsPivot: pivot, bodyMat: matBody };
   }
 
-  // Initialize Tire Skid Ribbon Pool
   function initSkidPool() {
     const geo = new THREE.PlaneGeometry(0.34, 1);
     geo.rotateX(-Math.PI / 2);
@@ -820,7 +963,6 @@
   }
 
   function updateEffects(dt) {
-    // 1. Rear Tire Skid Ribbons when drifting/sliding
     const fwdX = Math.sin(car.yaw), fwdZ = Math.cos(car.yaw);
     const rightX = Math.cos(car.yaw), rightZ = -Math.sin(car.yaw);
     const rearCenterX = car.x - fwdX * 1.35;
@@ -838,7 +980,6 @@
         }
         lastRearL = curL;
         lastRearR = curR;
-        // Subtle tire smoke puff
         if (Math.random() < 0.45) {
           const side = Math.random() < 0.5 ? curL : curR;
           spawnParticle(side.x, 0.18, side.z, (Math.random() - 0.5) * 2.5, 1.4 + Math.random(), (Math.random() - 0.5) * 2.5, 0xe8edf2, 0.24, 0.35);
@@ -849,7 +990,6 @@
       lastRearR = null;
     }
 
-    // Fade skid marks
     for (let i = 0; i < skidPool.length; i++) {
       const s = skidPool[i];
       if (s.life > 0) {
@@ -863,7 +1003,6 @@
       }
     }
 
-    // 2. Boost Pad & Wall Scrape Sparks
     if (car.boostTimer > 0 && Math.random() < 0.75) {
       spawnParticle(
         rearCenterX + (Math.random() - 0.5) * 0.6, 0.35, rearCenterZ + (Math.random() - 0.5) * 0.6,
@@ -881,7 +1020,6 @@
       }
     }
 
-    // Update active particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
@@ -898,7 +1036,6 @@
       }
     }
 
-    // 3. High-Speed Screen Wind Lines
     const kmh = car.speed * 3.6;
     const lineOp = gameState === "racing" ? Math.max(0, Math.min(0.85, (kmh - 210) / 130 + (car.drsOpen ? 0.22 : 0))) : 0;
     speedLinesEl.style.opacity = lineOp.toFixed(2);
@@ -1047,11 +1184,25 @@
     resetCarToStart();
   }
 
-  function resetCarToStart() {
+  function resetCarToStart(gridSlotIndex) {
     const s0 = trackSamples[0];
-    car.x = s0.x;
-    car.z = s0.z;
-    car.yaw = Math.atan2(s0.tx, s0.tz);
+    const baseYaw = Math.atan2(s0.tx, s0.tz);
+
+    if (typeof gridSlotIndex === "number" && gridSlotIndex >= 0) {
+      // Staggered 2-by-2 F1 Starting Grid behind the start/finish line
+      const row = Math.floor(gridSlotIndex / 2);
+      const colSign = (gridSlotIndex % 2 === 0) ? -1 : 1;
+      const backDist = 6 + row * 7.5 + (colSign > 0 ? 2.5 : 0);
+      const sideOffset = colSign * 2.6;
+      car.x = s0.x - s0.tx * backDist + s0.rx * sideOffset;
+      car.z = s0.z - s0.tz * backDist + s0.rz * sideOffset;
+      car.yaw = baseYaw;
+    } else {
+      car.x = s0.x;
+      car.z = s0.z;
+      car.yaw = baseYaw;
+    }
+
     car.vx = 0; car.vz = 0; car.speed = 0;
     car.drsOpen = false; car.drsAmount = 0; car.boostTimer = 0;
     car.isSliding = false; car.wallScraping = false;
@@ -1069,6 +1220,7 @@
   }
 
   function respawnAtCheckpoint() {
+    if (Date.now() < raceStartAt) return;
     car.x = car.lastCpPos.x;
     car.z = car.lastCpPos.z;
     car.yaw = car.lastCpPos.yaw;
@@ -1139,11 +1291,58 @@
     setTimeout(initMultiplayerLazy, 350);
   }
 
+  function updateCountdownUI() {
+    if (!raceMode || gameState !== "racing") {
+      countdownEl.classList.remove("visible");
+      return;
+    }
+    const nowWall = Date.now();
+    const msLeft = raceStartAt - nowWall;
+
+    if (msLeft > 0) {
+      countdownEl.classList.add("visible");
+      const sec = Math.ceil(msLeft / 1000); // 3, 2, 1
+      if (sec !== lastCountdownStep) {
+        lastCountdownStep = sec;
+        playBeep(440, 0.16);
+      }
+      countdownTextEl.textContent = String(sec);
+      countdownTextEl.style.color = "#ff2a4b";
+      document.getElementById("light-1").className = sec <= 3 ? "f1-light red" : "f1-light";
+      document.getElementById("light-2").className = sec <= 2 ? "f1-light red" : "f1-light";
+      document.getElementById("light-3").className = sec <= 1 ? "f1-light red" : "f1-light";
+    } else if (msLeft > -950) {
+      countdownEl.classList.add("visible");
+      if (lastCountdownStep !== 0) {
+        lastCountdownStep = 0;
+        playBeep(880, 0.32);
+        car.lapStart = performance.now();
+      }
+      countdownTextEl.textContent = "GO!";
+      countdownTextEl.style.color = "#00e676";
+      document.getElementById("light-1").className = "f1-light green";
+      document.getElementById("light-2").className = "f1-light green";
+      document.getElementById("light-3").className = "f1-light green";
+    } else {
+      countdownEl.classList.remove("visible");
+    }
+  }
+
   function stepPhysics(dt) {
     const throttle = (keys.w || touchInput.gas) ? 1 : 0;
     const brake = (keys.s || touchInput.brk) ? 1 : 0;
     const steerIn = (keys.a ? 1 : 0) - (keys.d ? 1 : 0) + touchInput.steer;
     const drifting = keys.space || touchInput.drift;
+
+    // Hold car on starting grid during 3-second countdown
+    if (raceMode && Date.now() < raceStartAt) {
+      car.vx = 0; car.vz = 0; car.speed = 0;
+      car.lapStart = performance.now();
+      car.currentLapMs = 0;
+      updateAudio(0, throttle > 0);
+      syncCarVisual();
+      return;
+    }
 
     const fwdX = Math.sin(car.yaw);
     const fwdZ = Math.cos(car.yaw);
@@ -1245,8 +1444,21 @@
           savePB(selectedTrackKey, lapMs, car.currentRunFrames.slice(), car.currentSplits.slice());
           showSplitBanner("NEW PB!", lapDelta);
         } else {
-          showSplitBanner("LAP", lapDelta);
+          showSplitBanner(`LAP ${currentLapNum}`, lapDelta);
         }
+
+        if (raceMode) {
+          if (currentLapNum >= totalLaps && !raceFinished) {
+            raceFinished = true;
+            myFinishTimeMs = Math.max(1, Date.now() - raceStartAt);
+            pushPartyState();
+            resultsEl.classList.add("visible");
+          } else {
+            currentLapNum++;
+            document.getElementById("hud-lap-counter").textContent = `LAP ${Math.min(currentLapNum, totalLaps)}/${totalLaps}`;
+          }
+        }
+
         car.lapStart = now;
         car.currentLapMs = 0;
         car.cpIndex = 0;
@@ -1276,8 +1488,8 @@
   }
 
   function updateGhosts(now, dt) {
-    // Personal Best Ghost
-    if (pbGhostGroup && car.pbFrames && car.pbFrames.length > 1 && gameState === "racing") {
+    // Personal Best Ghost (shown in Solo Time Trial)
+    if (!raceMode && pbGhostGroup && car.pbFrames && car.pbFrames.length > 1 && gameState === "racing") {
       pbGhostGroup.visible = true;
       const t = car.currentLapMs;
       let idx = 0;
@@ -1299,7 +1511,7 @@
       pbGhostGroup.visible = false;
     }
 
-    // Party Multiplayer Ghosts with Velocity Prediction
+    // Party Multiplayer Cars with Velocity Prediction
     Object.keys(remoteGhosts).forEach(uid => {
       const rg = remoteGhosts[uid];
       if (!rg.mesh) return;
@@ -1404,6 +1616,7 @@
 
     updateGhosts(now, dt);
     updateEffects(dt);
+    updateCountdownUI();
 
     if (gameState === "racing") {
       stepPhysics(dt);
@@ -1445,7 +1658,7 @@
     if (e.code === "Space") keys.space = true;
     if (gameState === "racing") {
       if (e.key === "Backspace") { e.preventDefault(); respawnAtCheckpoint(); }
-      if (k === "r") resetCarToStart();
+      if (k === "r" && !raceMode) resetCarToStart();
       if (k === "c") camMode = 1 - camMode;
     }
   });
@@ -1520,6 +1733,7 @@
       dot.classList.add("active");
       driverColor = dot.dataset.color;
       if (carGroup && carGroup.userData.bodyMat) carGroup.userData.bodyMat.color.set(driverColor);
+      if (db && roomCode && userId) pushPartyState();
     });
   });
 
@@ -1533,8 +1747,15 @@
     });
   });
 
-  function startDriving() {
+  function enterDrivingView(isRace, gridSlot) {
     initAudio();
+    raceMode = !!isRace;
+    raceFinished = false;
+    myFinishTimeMs = null;
+    currentLapNum = 1;
+    lastCountdownStep = -1;
+    resultsEl.classList.remove("visible");
+
     gameState = "racing";
     menuEl.classList.add("hidden");
     hudEl.classList.add("active");
@@ -1542,21 +1763,31 @@
       touchEl.classList.add("visible");
       document.getElementById("btn-touch-toggle").classList.add("active");
     }
-    resetCarToStart();
+
+    document.getElementById("hud-lap-counter").textContent = raceMode ? `LAP 1/${totalLaps}` : "TIME TRIAL";
+    document.getElementById("btn-restart").style.display = raceMode ? "none" : "inline-block";
+
+    resetCarToStart(isRace ? gridSlot : -1);
     if (db && roomCode && userId) pushPartyState();
   }
 
-  document.getElementById("btn-drive").addEventListener("click", startDriving);
+  document.getElementById("btn-drive").addEventListener("click", () => enterDrivingView(false, -1));
 
-  document.getElementById("btn-menu").addEventListener("click", () => {
+  function returnToMenu() {
     gameState = "menu";
+    raceMode = false;
+    countdownEl.classList.remove("visible");
+    resultsEl.classList.remove("visible");
     hudEl.classList.remove("active");
     touchEl.classList.remove("visible");
     menuEl.classList.remove("hidden");
     speedLinesEl.style.opacity = "0";
-  });
+  }
+
+  document.getElementById("btn-menu").addEventListener("click", returnToMenu);
+  document.getElementById("btn-results-menu").addEventListener("click", returnToMenu);
   document.getElementById("btn-cp").addEventListener("click", respawnAtCheckpoint);
-  document.getElementById("btn-restart").addEventListener("click", resetCarToStart);
+  document.getElementById("btn-restart").addEventListener("click", () => { if (!raceMode) resetCarToStart(); });
   document.getElementById("btn-cam").addEventListener("click", () => { camMode = 1 - camMode; });
   document.getElementById("btn-mute").addEventListener("click", function() {
     initAudio();
@@ -1600,6 +1831,34 @@
   }
 
   let roomUnsub = null;
+  let raceCfgUnsub = null;
+
+  function renderResultsBoard(membersObj) {
+    const listEl = document.getElementById("results-list");
+    listEl.innerHTML = "";
+    const entries = Object.entries(membersObj || {}).map(([id, d]) => ({
+      id,
+      name: d.name || "Driver",
+      color: d.color || "#fff",
+      finishMs: d.finishMs || null,
+      lap: d.lap || 1
+    }));
+
+    entries.sort((a, b) => {
+      if (a.finishMs != null && b.finishMs != null) return a.finishMs - b.finishMs;
+      if (a.finishMs != null) return -1;
+      if (b.finishMs != null) return 1;
+      return b.lap - a.lap;
+    });
+
+    entries.forEach((e, idx) => {
+      const row = document.createElement("div");
+      row.className = "result-row";
+      const statusTxt = e.finishMs != null ? fmtTime(e.finishMs) : `Lap ${e.lap}/${totalLaps}`;
+      row.innerHTML = `<span>P${idx + 1} • <span style="color:${e.color}">${e.name}</span></span><span>${statusTxt}</span>`;
+      listEl.appendChild(row);
+    });
+  }
 
   function joinRoom(code, hostFlag) {
     if (!db || !userId) {
@@ -1607,21 +1866,32 @@
       return false;
     }
     if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+    if (raceCfgUnsub) { raceCfgUnsub(); raceCfgUnsub = null; }
+
     roomCode = code.toUpperCase();
     isHost = hostFlag;
     document.getElementById("room-code-input").value = roomCode;
-    document.getElementById("party-status").textContent = `Connected to Party Room: ${roomCode}`;
     document.getElementById("roster-room-label").textContent = `ROOM: ${roomCode}`;
     document.getElementById("party-roster").classList.add("visible");
 
-    const roomRef = window._rtdb.ref(db, `rooms/${roomCode}`);
-    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/${userId}`);
+    if (isHost) {
+      document.getElementById("race-setup").classList.add("visible");
+      document.getElementById("party-status").textContent = `Hosting Room ${roomCode} • Pick track & laps, then Start Party Race`;
+    } else {
+      document.getElementById("race-setup").classList.remove("visible");
+      document.getElementById("party-status").textContent = `Joined Room ${roomCode} • Waiting for host to start race...`;
+    }
+
+    const membersRef = window._rtdb.ref(db, `rooms/${roomCode}/members`);
+    const raceCfgRef = window._rtdb.ref(db, `rooms/${roomCode}/raceConfig`);
+    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/members/${userId}`);
     window._rtdb.onDisconnect(myRef).remove();
 
-    roomUnsub = window._rtdb.onValue(roomRef, snap => {
+    roomUnsub = window._rtdb.onValue(membersRef, snap => {
       const rosterEl = document.getElementById("roster-list");
       rosterEl.innerHTML = "";
       const val = snap.val() || {};
+      latestRoomMembers = val;
       const activeIds = new Set(Object.keys(val));
 
       Object.keys(remoteGhosts).forEach(id => {
@@ -1635,16 +1905,20 @@
         if (!d) return;
         const row = document.createElement("div");
         row.className = "roster-row";
-        row.innerHTML = `<span style="color:${d.color || '#fff'}">${d.name || 'Driver'}</span><span>${fmtTime(d.pbMs)}</span>`;
+        const rightTag = raceMode
+          ? (d.finishMs != null ? fmtTime(d.finishMs) : `L${d.lap || 1}/${totalLaps}`)
+          : fmtTime(d.pbMs);
+        row.innerHTML = `<span style="color:${d.color || '#fff'}">${d.name || 'Driver'}</span><span>${rightTag}</span>`;
         rosterEl.appendChild(row);
 
         if (id !== userId) {
           if (!remoteGhosts[id]) {
             const built = buildF1CarMesh(d.color || "#00d2ff", true);
             scene.add(built.group);
-            remoteGhosts[id] = { mesh: built.group, drsPivot: built.drsPivot };
+            remoteGhosts[id] = { mesh: built.group, drsPivot: built.drsPivot, bodyMat: built.bodyMat };
           }
           const rg = remoteGhosts[id];
+          if (rg.bodyMat && d.color) rg.bodyMat.color.set(d.color);
           rg.tx = d.x || 0;
           rg.tz = d.z || 0;
           rg.vx = d.vx || 0;
@@ -1655,21 +1929,44 @@
           rg.color = d.color || "#00d2ff";
           rg.updatedAt = performance.now();
 
-          if (!isHost && d.isHost && d.track && d.track !== selectedTrackKey) {
+          if (!isHost && !raceMode && d.isHost && d.track && d.track !== selectedTrackKey) {
             selectedTrackKey = d.track;
             document.querySelectorAll(".track-btn").forEach(b => b.classList.toggle("active", b.dataset.track === selectedTrackKey));
             buildTrack(selectedTrackKey);
           }
         }
       });
+
+      if (raceFinished) {
+        renderResultsBoard(val);
+      }
     });
+
+    // Listen for Host Race Launch Command
+    raceCfgUnsub = window._rtdb.onValue(raceCfgRef, snap => {
+      const cfg = snap.val();
+      if (!cfg || !cfg.raceId || cfg.raceId === activeRaceId) return;
+      activeRaceId = cfg.raceId;
+
+      selectedTrackKey = cfg.track || "monza";
+      totalLaps = cfg.laps || 3;
+      raceStartAt = cfg.startAt || (Date.now() + 3000);
+
+      document.querySelectorAll(".track-btn").forEach(b => b.classList.toggle("active", b.dataset.track === selectedTrackKey));
+      if (scene) buildTrack(selectedTrackKey);
+
+      const gridOrder = cfg.gridOrder || [];
+      const mySlot = Math.max(0, gridOrder.indexOf(userId));
+      enterDrivingView(true, mySlot);
+    });
+
     pushPartyState();
     return true;
   }
 
   function pushPartyState() {
     if (!db || !roomCode || !userId) return;
-    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/${userId}`);
+    const myRef = window._rtdb.ref(db, `rooms/${roomCode}/members/${userId}`);
     window._rtdb.set(myRef, {
       name: (document.getElementById("driver-name").value || "Driver").slice(0, 12),
       color: driverColor,
@@ -1681,9 +1978,54 @@
       vz: +car.vz.toFixed(2),
       yaw: +car.yaw.toFixed(3),
       drsOpen: car.drsOpen,
-      pbMs: car.pbMs || null
+      pbMs: car.pbMs || null,
+      lap: currentLapNum,
+      finishMs: myFinishTimeMs
     }).catch(() => {});
   }
+
+  // Host Launches Party Race: Randomizes No-PB Drivers in Front, Fastest PB in Back
+  document.getElementById("btn-start-race").addEventListener("click", () => {
+    if (!db || !roomCode || !isHost) return;
+    const laps = parseInt(document.getElementById("lap-count-select").value, 10) || 3;
+
+    // Gather all current room members (including host)
+    const membersMap = { ...latestRoomMembers };
+    membersMap[userId] = {
+      ...(membersMap[userId] || {}),
+      pbMs: car.pbMs || null
+    };
+
+    const noPbIds = [];
+    const withPb = [];
+
+    Object.entries(membersMap).forEach(([uid, data]) => {
+      if (data && data.pbMs != null && isFinite(data.pbMs) && data.pbMs > 0) {
+        withPb.push({ uid, pbMs: data.pbMs });
+      } else {
+        noPbIds.push(uid);
+      }
+    });
+
+    // Shuffle drivers with no PB for the front rows
+    for (let i = noPbIds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [noPbIds[i], noPbIds[j]] = [noPbIds[j], noPbIds[i]];
+    }
+
+    // Sort drivers with a PB from slowest (middle) to fastest (very back)
+    withPb.sort((a, b) => b.pbMs - a.pbMs);
+    const gridOrder = [...noPbIds, ...withPb.map(item => item.uid)];
+
+    const raceCfgRef = window._rtdb.ref(db, `rooms/${roomCode}/raceConfig`);
+    window._rtdb.set(raceCfgRef, {
+      raceId: `${Date.now()}_${Math.floor(Math.random() * 9999)}`,
+      track: selectedTrackKey,
+      laps,
+      gridOrder,
+      startAt: Date.now() + 3300
+    });
+  });
 
   document.getElementById("btn-create-room").addEventListener("click", () => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1698,9 +2040,7 @@
       document.getElementById("party-status").textContent = "Enter the 5-letter room code first";
       return;
     }
-    if (joinRoom(val, false)) {
-      startDriving();
-    }
+    joinRoom(val, false);
   });
 
   loadThreeAndBoot();
